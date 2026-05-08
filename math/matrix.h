@@ -303,3 +303,83 @@ inline Vector<ROW, T> operator*(const Matrix<ROW, COL, T>& m, const Vector<COL, 
     }
     return b;
 }
+
+//-------------------------------
+// 行列式和逆矩阵等，光照计算有用
+//-------------------------------
+
+// 一阶行列式求值
+template<typename T>
+inline T matrixDet(const Matrix<1, 1, T>& m)
+{
+	return m[0][0];
+}
+
+// 二阶行列式求值
+template<typename T>
+inline T matrixDet(const Matrix<2, 2, T>& m)
+{
+	return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+}
+
+// 多阶行列式求值
+template<size_t N, typename T>
+inline T matrixDet(const Matrix<N, N, T>& m)
+{
+    T sum = 0;
+    for(size_t i = 0; i < N; ++i)
+    {
+        sum += m[0][i] * matrixCofactor(m, 0, i);
+    }
+    return sum;
+}
+
+// 一阶余子式
+template<typename T>
+inline T matrixCofactor(const Matrix<1, 1, T>& m, size_t row, size_t col)
+{
+    return 0;
+}
+
+// 多阶余子式
+template<size_t N, typename T>
+inline T matrixCofactor(const Matrix<N, N, T>& m, size_t row, size_t col)
+{
+    return matrixDet(m.getMinor(row, col)) * (((row + col) % 2) == 0 ? 1 : -1);
+}
+
+// 伴随矩阵：余子式矩阵的转置
+template<size_t N, typename T>
+inline Matrix<N, N, T> matrixAdjoint(const Matrix<N, N, T>& m)
+{
+    Matrix<N, N, T> adj;
+    for(size_t i = 0; i < N; ++i)
+    {
+        for(size_t j = 0; j < N; ++j)
+        {
+            adj[i][j] = matrixCofactor(m, j, i);
+        }
+    }
+    return adj;
+}
+
+// 逆矩阵：伴随矩阵除以行列式的值
+template<size_t N, typename T>
+inline Matrix<N, N, T> matrixInvert(const Matrix<N, N, T>& m)
+{
+    Matrix<N, N, T> adj = matrixAdjoint(m);
+    T det = matrixDet(m);
+    return adj / det;
+}
+
+// 输出到文本流
+template<size_t ROW, size_t COL, typename T>
+inline std::ostream& operator<<(std::ostream& os, const Matrix<ROW, COL, T>& m)
+{
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        Vector<COL, T> row = m.getRow(i);
+        os << row << std::endl;
+    }
+    return os;
+}
