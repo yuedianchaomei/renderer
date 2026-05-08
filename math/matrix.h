@@ -117,7 +117,7 @@ struct Matrix
     }
 
     // 取得零矩阵
-    inline Matrix<ROW, COL, T> zero() const
+    inline static Matrix<ROW, COL, T> getZero()
     {
         Matrix<ROW, COL, T> ma;
         for(size_t i = 0; i < ROW; ++i)
@@ -131,7 +131,7 @@ struct Matrix
     }
 
     // 取得单位矩阵
-    inline Matrix<ROW, COL, T> identity() const
+    inline static Matrix<ROW, COL, T> getIdentity()
     {
         Matrix<ROW, COL, T> ma;
         for(size_t i = 0; i < ROW; ++i)
@@ -147,6 +147,159 @@ struct Matrix
 };
 
 //===========
-// 矩阵
+// 矩阵运算
 //===========
 
+template<size_t ROW, size_t COL, typename T>
+inline bool operator==(const Matrix<ROW, COL, T>& a, const Matrix<ROW, COL, T>& b)
+{
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            if (a.m[i][j] != b.m[i][j])
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline bool operator!=(const Matrix<ROW, COL, T>& a, const Matrix<ROW, COL, T>& b)
+{
+    return !(a == b);
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator+(const Matrix<ROW, COL, T>& a)
+{
+    return a;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator-(const Matrix<ROW, COL, T>& a)
+{
+    Matrix<ROW, COL, T> b;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            b.m[i][j] = -a.m[i][j];
+        }
+    }
+    return b;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator+(const Matrix<ROW, COL, T>& a, const Matrix<ROW, COL, T>&b)
+{
+    Matrix<ROW, COL, T> c;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            c.m[i][j] = a.m[i][j] + b.m[i][j];
+        }
+    }
+    return c;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator-(const Matrix<ROW, COL, T>& a, const Matrix<ROW, COL, T>&b)
+{
+    Matrix<ROW, COL, T> c;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            c.m[i][j] = a.m[i][j] - b.m[i][j];
+        }
+    }
+    return c;
+}
+
+template<size_t ROW, size_t COL, size_t NEWCOL, typename T>
+inline Matrix<ROW, COL, T> operator*(const Matrix<ROW, COL, T>& a, const Matrix<COL, NEWCOL, T>&b)
+{
+    Matrix<ROW, NEWCOL, T> c;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < NEWCOL; ++j)
+        {
+            c.m[i][j] = vectorDot(a.getRow(i), b.getCol(j));
+        }
+    }
+    return c;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator*(const Matrix<ROW, COL, T>& a, T x)
+{
+    Matrix<ROW, COL, T> b;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            b.m[i][j] = a.m[i][j] * x;
+        }
+    }
+    return b;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator/(const Matrix<ROW, COL, T>& a, T x)
+{
+    Matrix<ROW, COL, T> b;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            b.m[i][j] = a.m[i][j] / x;
+        }
+    }
+    return b;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator*(T x, const Matrix<ROW, COL, T>& a)
+{
+    return a * x;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Matrix<ROW, COL, T> operator/(T x, const Matrix<ROW, COL, T>& a)
+{
+    Matrix<ROW, COL, T> b;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        for(size_t j = 0; j < COL; ++j)
+        {
+            b.m[i][j] = x / a.m[i][j];
+        }
+    }
+    return b;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Vector<COL, T> operator*(const Vector<ROW, T>& a, const Matrix<ROW, COL, T>& m)
+{
+    Vector<COL, T> b;
+    for(size_t i = 0; i < COL; ++i)
+    {
+        b[i] = vectorDot(a, m.getCol(i));
+    }
+    return b;
+}
+
+template<size_t ROW, size_t COL, typename T>
+inline Vector<ROW, T> operator*(const Matrix<ROW, COL, T>& m, const Vector<COL, T>& a)
+{
+    Vector<ROW, T> b;
+    for(size_t i = 0; i < ROW; ++i)
+    {
+        b[i] = vectorDot(a, m.getRow(i));
+    }
+    return b;
+}
