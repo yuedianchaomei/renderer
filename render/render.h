@@ -181,6 +181,7 @@ public:
         return ((a.y == b.y) && (a.x < b.x)) || (a.y > b.y);
     }
 
+    // 绘制一个三角形，必须先设定好着色器函数
     inline bool drawPrimitive()
     {
         if (mVertexShader == nullptr || mPixelShader == nullptr)
